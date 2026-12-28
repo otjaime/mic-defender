@@ -1,241 +1,247 @@
 # Mic Defender
 
-Evita que macOS use el micrófono de tus audífonos Bluetooth como entrada predeterminada, para que no bajen a calidad de llamada cuando una app graba. Devuelve la entrada al micrófono que usabas antes, o al del Mac, y no toca la salida. No bloquea micrófonos ni tiene relación con Microsoft Defender.
+**English** | [Español](README.es.md)
 
-Se puede usar como [app en la barra de menús](#la-app) o desde la [línea de comandos](#la-línea-de-comandos).
+Keeps macOS from using your Bluetooth headphones' microphone as the default input, so they don't drop to call quality when an app records. It switches the input back to the microphone you were using before, or to your Mac's, and never touches the output. It doesn't block microphones, and it has nothing to do with Microsoft Defender.
 
-**[Descargar para Mac](https://github.com/otjaime/mic-defender/releases/latest)** (Apple silicon, macOS 13 o posterior)
+Use it as a [menu bar app](#the-app) or from the [command line](#the-command-line).
 
-<img src="docs/panel.png" width="384" alt="Panel de la app: dice «Protección activa» y tiene los controles «Proteger el sonido», «Micrófono», «Abrir al iniciar sesión» y «Salir».">
+**[Download for Mac](https://github.com/otjaime/mic-defender/releases/latest)** (Apple silicon, macOS 13 or later)
 
-**Estado: experimental.** Funcionó en el único equipo probado, un MacBook Pro con macOS 26.6.2 y unos WF-1000XM6. Faltan reuniones reales y otros equipos: ver [Qué está comprobado](#qué-está-comprobado).
+<img src="docs/panel.png" width="384" alt="The app's panel: it says “Protection is on” and has the controls “Protect sound quality”, “Microphone”, “Open at Login” and “Quit”.">
 
-## Por qué ocurre
+**Status: experimental.** It worked on the only setup tested, a MacBook Pro with macOS 26.6.2 and a pair of WF-1000XM6. Real meetings and other setups are still untested: see [What is verified](#what-is-verified).
 
-En Bluetooth clásico, los audífonos tienen dos modos: uno para escuchar en alta calidad, sin micrófono, y otro para hablar y escuchar a la vez, en mono y con menos calidad. Cuando una app abre el micrófono de los audífonos, se activa el segundo modo hasta que la app lo suelta ([Apple](https://support.apple.com/en-us/102217), [Microsoft](https://techcommunity.microsoft.com/blog/windowsosplatform/cutting-the-wire-without-cutting-the-audio-quality/4447942)).
+## Why it happens
 
-Con Bluetooth clásico, la mayoría de los audífonos no puede hacer las dos cosas a la vez. Con unos WF-1000XM6, el registro de macOS 26.6.2 solo ofrece en modo llamada los códecs CVSD y mSBC, sin estéreo. Lo que sí se puede es que la app use otro micrófono, y eso es lo que automatiza esta herramienta.
+Over Bluetooth Classic, headphones have two modes: one for listening in high quality, without a microphone, and another for listening and talking at the same time, in mono and with lower quality. When an app opens the headphones' microphone, the second mode stays on until the app releases it ([Apple](https://support.apple.com/en-us/102217), [Microsoft](https://techcommunity.microsoft.com/blog/windowsosplatform/cutting-the-wire-without-cutting-the-audio-quality/4447942)).
 
-La excepción son los AirPods recientes, que tienen un modo estéreo con micrófono. Si tienes unos, mira primero Airband, en [Alternativas](#alternativas).
+With Bluetooth Classic, most headphones can't do both at once. With a pair of WF-1000XM6, the macOS 26.6.2 log only offers the CVSD and mSBC codecs in call mode, with no stereo. What you can do is have the app use another microphone, and that is what this tool automates.
 
-Elegir el micrófono del Mac una vez en Configuración del Sistema no basta. En el equipo probado, macOS pasó la entrada a los audífonos en todas las reconexiones observadas, aunque la entrada preferida era la del Mac. Por eso la herramienta vigila los cambios en vez de aplicar el ajuste una sola vez.
+Recent AirPods are the exception: they have a stereo mode with a microphone. If you have a pair, look at Airband first, under [Alternatives](#alternatives).
 
-**El costo:** te escucharán por el micrófono del Mac, o por el que usabas antes, y no por el de los audífonos. Si estás lejos del Mac o en un lugar ruidoso, puede convenirte más el de los audífonos: elígelo en la app o usa `pause`.
+Choosing the Mac's microphone once in System Settings isn't enough. On the setup tested, macOS moved the input to the headphones on every reconnection observed, even though the preferred input was the Mac's. That is why the tool watches for changes instead of applying the setting once.
 
-## La app
+**The cost:** people will hear you through your Mac's microphone, or the one you were using before, not through your headphones'. If you are far from the Mac or somewhere noisy, the headphones' microphone may suit you better: choose it in the app or use `pause`.
 
-Necesitas un Mac con Apple silicon y macOS 13 o posterior.
+## The app
 
-1. Descarga `Mic-Defender-0.1.dmg` de la [última versión](https://github.com/otjaime/mic-defender/releases/latest), ábrelo y arrastra **Mic Defender** a Aplicaciones. También puedes crearlo con `make dmg`, que lo deja en `build/`.
-2. Ábrela. Si la descargaste, macOS la bloqueará la primera vez: ver [Si macOS la bloquea](#si-macos-la-bloquea).
-3. Busca el ícono de audífonos en la barra de menús. La primera vez, su panel se abre solo.
+It needs a Mac with Apple silicon and macOS 13 or later. It is shown in English or Spanish, depending on your Mac's language.
 
-| En el panel | Qué hace |
+1. Download the `.dmg` from the [latest release](https://github.com/otjaime/mic-defender/releases/latest), open it and drag **Mic Defender** to Applications. You can also build it with `make dmg`, which leaves it in `build/`.
+2. Open it. If you downloaded it, macOS will block it the first time: see [If macOS blocks it](#if-macos-blocks-it).
+3. Look for the headphones icon in the menu bar. The first time, its panel opens by itself.
+
+| In the panel | What it does |
 |---|---|
-| Proteger el sonido | Pausa o reanuda la protección. |
-| Micrófono | Cambia la entrada predeterminada. Si eliges el de tus audífonos, la protección se pausa para respetarlo. Si eliges otro, se reanuda y vuelve a ese cuando los audífonos tomen la entrada. |
-| Abrir al iniciar sesión | Viene apagado. |
-| Salir | Cierra la app, que deja de proteger. |
+| Protect sound quality | Pauses or resumes the protection. |
+| Microphone | Changes the default input. If you choose your headphones', the protection pauses to respect that. If you choose another one, it resumes and goes back to that one whenever the headphones take the input. |
+| Open at Login | Off by default. |
+| Quit | Closes the app, which stops protecting. |
 
-El ícono se atenúa en pausa. Cambia a una advertencia cuando una app usa el micrófono de los audífonos, y el panel dice cuál es.
+The icon dims while paused. It turns into a warning when an app uses the headphones' microphone, and the panel says which one.
 
-Si no ves el ícono, abre la app otra vez desde Aplicaciones: el panel aparece aunque el ícono esté oculto. Si antes la usabas con `make install`, quítala con `make uninstall`, porque la app hace lo mismo.
+If you don't see the icon, open the app again from Applications: the panel appears even if the icon is hidden. If you were using it through `make install`, remove that with `make uninstall`, because the app does the same job.
 
-### Si macOS la bloquea
+### If macOS blocks it
 
-La app no está firmada con una cuenta de desarrollador de Apple ni notarizada, así que macOS no puede verificarla. Los pasos son los de la [guía de Apple](https://support.apple.com/es-lamr/guide/mac-help/mh40616/mac), que advierte que saltarse este bloqueo es la forma más común en que un Mac se infecta con malware. Hazlo solo si confías en quien te la dio:
+The app isn't signed with an Apple developer account or notarized, so macOS can't verify it. These steps come from [Apple's guide](https://support.apple.com/guide/mac-help/mh40616/mac), which warns that overriding this block is the most common way a Mac gets infected with malware. Only do it if you trust whoever gave it to you:
 
-1. En el aviso, haz clic en **Listo**, no en **Mover al basurero**.
-2. Abre Configuración del Sistema > Privacidad y seguridad y baja hasta Seguridad.
-3. Haz clic en **Abrir de todos modos** y confirma con tu contraseña. El botón dura cerca de una hora después del intento.
+1. In the alert, click **Done**, not **Move to Trash**.
+2. Open System Settings > Privacy & Security and scroll down to Security.
+3. Click **Open Anyway** and confirm with your password. The button is there for about an hour after the attempt.
 
-Si la compilas en tu propio Mac, este bloqueo no aparece.
+If you build it on your own Mac, this block doesn't appear.
 
-## La línea de comandos
+## The command line
 
-Necesitas las Command Line Tools de Xcode, igual que para compilar la app. No hay otras dependencias.
+You need the Xcode Command Line Tools, the same as for building the app. There are no other dependencies.
 
 ```sh
-make                          # compila build/mic-defender
-./build/mic-defender status   # solo lectura: no cambia nada
-./build/mic-defender run      # vigila hasta que pulses Ctrl-C
+make                          # builds build/mic-defender
+./build/mic-defender status   # read-only: changes nothing
+./build/mic-defender run      # watches until you press Ctrl-C
 ```
 
-| Comando | Qué hace |
+| Command | What it does |
 |---|---|
-| `status` | Muestra los dispositivos, qué app usa qué micrófono y qué haría la herramienta. |
-| `once` | Aplica la regla una vez y termina. |
-| `run` | Aplica la regla ahora y cada vez que cambian los dispositivos de audio. |
-| `pause` / `resume` | Deja de actuar / vuelve a actuar. También afecta a un `run` en marcha. |
-| `restore` | Pausa y devuelve la entrada al micrófono Bluetooth que se había reemplazado. |
+| `status` | Shows the devices, which app uses which microphone and what the tool would do. |
+| `once` | Applies the rule once and exits. |
+| `run` | Applies the rule now and every time the audio devices change. |
+| `pause` / `resume` | Stops acting / acts again. It also affects a `run` in progress. |
+| `restore` | Pauses and gives the input back to the Bluetooth microphone that was replaced. |
 
-Opciones:
+Options:
 
-- `--dry-run`: solo informa, nunca cambia la entrada. Con `MIC_DEFENDER_DRY_RUN=1` en el entorno se aplica a todos los comandos.
-- `--prefer "Nombre"`: usa ese micrófono antes que cualquier otro, buscándolo por parte del nombre. Repite la opción para dar un orden de preferencia, y pásala también a `once` y `resume` si la usas con `run`.
+- `--dry-run`: only reports, never changes the input. `MIC_DEFENDER_DRY_RUN=1` in the environment applies it to every command.
+- `--prefer "Name"`: uses that microphone before any other, matching part of its name. Repeat the option to give an order of preference, and also pass it to `once` and `resume` if you use it with `run`.
 
-Cuando saca a los audífonos de la entrada, elige el primero que esté conectado: uno de `--prefer`, el último micrófono físico que usaste o el integrado. Por su cuenta no elige dispositivos virtuales, AirPlay ni el micrófono de un iPhone.
+When it takes the input away from the headphones, it chooses the first one connected of: one from `--prefer`, the last physical microphone you used, or the built-in one. On its own, it never chooses virtual devices, AirPlay or an iPhone's microphone.
 
-## Qué cambia y cómo revertirlo
+## What it changes and how to undo it
 
-Lo único que modifica en el sistema es la entrada de audio predeterminada, la misma que eliges en Configuración del Sistema > Sonido > Entrada. No abre ningún micrófono, no graba, no usa la red y no pide permisos.
+The only thing it changes in the system is the default audio input, the same one you choose in System Settings > Sound > Input. It doesn't open any microphone, record, use the network or ask for permissions.
 
-| Para… | Haz esto |
+| To… | Do this |
 |---|---|
-| Detenerla | **Salir** en la app, o Ctrl-C en la terminal. La entrada se queda como está. |
-| Usar el micrófono de los audífonos por un rato | Elígelo en el panel de la app. En la terminal, `restore`; después, `resume`. |
-| Quitar la app | Apaga «Abrir al iniciar sesión», elige **Salir** y lleva la app al basurero. Borra también la carpeta de abajo. |
-| Quitar lo que instaló `make install` | `make uninstall` |
-| Volver atrás a mano | Elige la entrada que quieras en Configuración del Sistema > Sonido. |
+| Stop it | **Quit** in the app, or Ctrl-C in the terminal. The input stays as it is. |
+| Use the headphones' microphone for a while | Choose it in the app's panel. In the terminal, `restore`; afterwards, `resume`. |
+| Remove the app | Turn off “Open at Login”, choose **Quit** and move the app to the Trash. Also delete the folder below. |
+| Remove what `make install` installed | `make uninstall` |
+| Undo it by hand | Choose the input you want in System Settings > Sound. |
 
-Guarda hasta cuatro archivos en `~/Library/Application Support/mic-defender/`: `paused`, si está en pausa; `previous-input`, con el identificador del micrófono Bluetooth reemplazado; `last-mic`, con el del micrófono al que debe volver, y `welcomed`, si la app ya mostró su panel una vez. `previous-input` puede incluir la dirección Bluetooth de los audífonos. Nada de esto sale del Mac.
+It keeps up to four files in `~/Library/Application Support/mic-defender/`: `paused`, if it is paused; `previous-input`, with the identifier of the Bluetooth microphone it replaced; `last-mic`, with the identifier of the microphone to go back to; and `welcomed`, if the app has already shown its panel once. `previous-input` may include the headphones' Bluetooth address. None of this leaves your Mac.
 
-## Arranque automático sin la app (opcional)
+## Starting at login without the app (optional)
 
-Con la app, basta con «Abrir al iniciar sesión». Desde la línea de comandos:
+With the app, “Open at Login” is enough. From the command line:
 
 ```sh
-make install     # inicia la herramienta ahora y en cada inicio de sesión
-make uninstall   # la detiene y borra el agente, el binario copiado, el registro y los archivos de estado
+make install     # starts the tool now and at every login
+make uninstall   # stops it and deletes the agent, the copied binary, the log and the state files
 ```
 
-macOS puede avisarte de que se agregó un elemento en segundo plano. El registro queda en `~/Library/Logs/mic-defender.log`. Para usar `--prefer`, edita `launchd.plist` antes de instalar. Para actualizar, ejecuta `make install` otra vez.
+macOS may tell you that a background item was added. The log is in `~/Library/Logs/mic-defender.log`. To use `--prefer`, edit `launchd.plist` before installing. To update, run `make install` again.
 
-La copia instalada no depende del repositorio. Para pausarla, reanudarla o revertir sin él:
+The installed copy doesn't depend on the repository. To pause, resume or undo it without the repository:
 
 ```sh
-~/Library/Application\ Support/mic-defender/mic-defender pause    # o resume, restore, status
+~/Library/Application\ Support/mic-defender/mic-defender pause    # or resume, restore, status
 ```
 
-Y para quitarla sin él, lo mismo que hace `make uninstall`:
+And to remove it without the repository, the same as `make uninstall` does:
 
 ```sh
 launchctl bootout gui/$(id -u)/local.mic-defender
 rm -rf ~/Library/Application\ Support/mic-defender ~/Library/LaunchAgents/local.mic-defender.plist ~/Library/Logs/mic-defender.log
 ```
 
-## Límites conocidos
+## Known limits
 
-- **Solo cubre apps que siguen la entrada predeterminada.** Si una app tiene los audífonos elegidos en su propio selector, abrirá su micrófono igual. El panel de la app y `status` muestran cuál es.
-- **Una app que ya tenía abierto el micrófono puede seguir con el anterior.** Reinicia la grabación o la llamada. En Chrome hay [reportes](https://zenn.dev/portalkeyinc/articles/4892e6d57ace70) de que a veces ni eso basta; ahí conviene elegir el micrófono del Mac en la propia app.
-- **Puede oírse un corte de 1 a 2 segundos.** Si los audífonos toman la entrada mientras suena música, una app abierta puede pedir el modo llamada antes de que la herramienta la recupere. En las pruebas lo hizo WhatsApp sin estar grabando. No ocurrió en las cuatro reconexiones reales que revisé.
-- **También deshace tu elección** si escoges el micrófono Bluetooth en Configuración del Sistema. Elígelo en el panel de la app, o usa `pause` antes.
-- **Con la tapa cerrada no usa el micrófono integrado**, porque el hardware lo desconecta ([Apple](https://support.apple.com/guide/security/hardware-microphone-disconnect-secbbd20b00b/web)). Solo actúa si hay otro al que volver: uno de `--prefer` o el último micrófono físico que usaste. Al abrir la tapa, espera al siguiente cambio de audio para volver a evaluar.
-- **Un Mac sin micrófono integrado**, como el Mac mini, necesita `--prefer` o que hayas usado otro micrófono físico antes.
-- **Si otro programa insiste en elegir los audífonos**, hace hasta 5 cambios en 10 segundos y luego espera 60, para no alternar sin fin.
-- **No usa LE Audio**, porque macOS no lo ofrece. Ver [¿Y LE Audio?](#y-le-audio).
+- **It only covers apps that follow the default input.** If an app has the headphones selected in its own settings, it will open their microphone anyway. The app's panel and `status` show which one it is.
+- **An app that already had the microphone open may keep the previous one.** Restart the recording or the call. In Chrome there are [reports](https://zenn.dev/portalkeyinc/articles/4892e6d57ace70) that sometimes not even that is enough; in that case, choose the Mac's microphone in the app itself.
+- **You may hear a 1 to 2 second drop.** If the headphones take the input while music is playing, an open app may ask for call mode before the tool gets the input back. In the tests, WhatsApp did this without recording. It didn't happen in the four real reconnections I checked.
+- **It also undoes your choice** if you pick the Bluetooth microphone in System Settings. Choose it in the app's panel, or use `pause` first.
+- **With the lid closed it doesn't use the built-in microphone**, because the hardware disconnects it ([Apple](https://support.apple.com/guide/security/hardware-microphone-disconnect-secbbd20b00b/web)). It only acts if there is another one to go back to: one from `--prefer` or the last physical microphone you used. When you open the lid, it waits for the next audio change to check again.
+- **A Mac without a built-in microphone**, such as the Mac mini, needs `--prefer` or another physical microphone that you have used before.
+- **If another program keeps choosing the headphones**, it makes up to 5 changes in 10 seconds and then waits 60, so that it doesn't switch back and forth forever.
+- **It doesn't use LE Audio**, because macOS doesn't offer it. See [What about LE Audio?](#what-about-le-audio).
 
-### Por app
+### By app
 
-| App | Qué micrófono usa | Qué hacer |
+| App | Which microphone it uses | What to do |
 |---|---|---|
-| Granola | En "Auto", el de la app de reunión si está abierto; si no, el del sistema ([ayuda oficial](https://docs.granola.ai/help-center/troubleshooting/transcription-issues)). | Al grabar sin reunión, basta con esta herramienta. En una reunión, revisa que la app de la llamada no tenga los audífonos elegidos. También puedes fijar el micrófono del Mac en Granola, que es lo que recomienda su ayuda. |
-| WhatsApp | El del sistema en las notas de voz (comprobado). | Basta con esta herramienta para las notas de voz. Falta probar las llamadas. |
-| Skydive (OpenAI) | El del sistema (comprobado). | Basta con esta herramienta. En `status` aparece como `com.apple.replayd`, el servicio de macOS con el que captura. |
-| Zoom, Meet, Teams | El que elijas en su selector. | Elige el del sistema o el del Mac. |
+| Granola | On "Auto", the meeting app's if it is open; otherwise, the system's ([official help](https://docs.granola.ai/help-center/troubleshooting/transcription-issues)). | When recording without a meeting, this tool is enough. In a meeting, check that the call app doesn't have the headphones selected. You can also set the Mac's microphone in Granola, which is what its help recommends. |
+| WhatsApp | The system's for voice messages (verified). | This tool is enough for voice messages. Calls are untested. |
+| Skydive (OpenAI) | The system's (verified). | This tool is enough. In `status` it shows up as `com.apple.replayd`, the macOS service it captures with. |
+| Zoom, Meet, Teams | The one you choose in their settings. | Choose the system's or the Mac's. |
 
-## ¿Y LE Audio?
+## What about LE Audio?
 
-LE Audio es la versión nueva del audio Bluetooth, y permite escuchar en buena calidad mientras usas el micrófono. Sería la solución de fondo y los WF-1000XM6 la tienen, pero esta herramienta no puede activarla:
+LE Audio is the new version of Bluetooth audio, and it lets you listen in good quality while you use the microphone. It would be the real fix, and the WF-1000XM6 have it, but this tool can't turn it on:
 
-- **macOS la tiene apagada.** En el Mac probado, con macOS 26.6.2, el registro del sistema dice `LE Audio is disabled`, y los audífonos se conectan solo con los servicios clásicos.
-- **Las apps no tienen cómo usarla.** Las API públicas de audio y Bluetooth del SDK 26.5 no mencionan LE Audio ni LC3, su códec. Tampoco encontré un ajuste documentado para encenderla.
-- **macOS 27 no la anuncia.** Sus [notas de versión](https://developer.apple.com/documentation/macos-release-notes/macos-27-release-notes) no mencionan Bluetooth ni LE Audio. No lo probé en esa versión.
-- **El único intento que encontré tampoco pudo.** [auracast-macos](https://github.com/beachedazd/auracast-macos) explica que todavía no logra usar la radio del Mac y que necesita un controlador Bluetooth externo. Además, solo transmite: no recibe un micrófono.
+- **macOS has it turned off.** On the Mac tested, with macOS 26.6.2, the system log says `LE Audio is disabled`, and the headphones connect with the classic services only.
+- **Apps have no way to use it.** The public audio and Bluetooth APIs in the 26.5 SDK don't mention LE Audio or LC3, its codec. I also found no documented setting to turn it on.
+- **macOS 27 doesn't announce it.** Its [release notes](https://developer.apple.com/documentation/macos-release-notes/macos-27-release-notes) mention neither Bluetooth nor LE Audio. I haven't tested that version.
+- **The only attempt I found couldn't either.** [auracast-macos](https://github.com/beachedazd/auracast-macos) explains that it still can't use the Mac's radio and needs an external Bluetooth controller. Besides, it only transmits: it doesn't receive a microphone.
 
-Sony solo explica cómo usarla [con Android](https://helpguide.sony.net/mdr/2985/v1/en/contents/F025_Connecting_with_an_Android_smartphone_using_LE_Audio.html).
+Sony only explains how to use it [with Android](https://helpguide.sony.net/mdr/2985/v1/en/contents/F025_Connecting_with_an_Android_smartphone_using_LE_Audio.html).
 
-Para ver el estado en tu Mac:
+To see its state on your Mac:
 
 ```sh
 /usr/bin/log show --last 1h --style compact --predicate 'process == "bluetoothd" AND eventMessage BEGINSWITH "LE Audio is"'
 ```
 
-Si no muestra nada, prueba con `--last 1d`. Si algún día responde `enabled`, habrá que revisar la regla: hoy la herramienta trata todos los micrófonos Bluetooth como si bajaran la calidad.
+If it shows nothing, try `--last 1d`. If it ever answers `enabled`, the rule will need a review: today the tool treats every Bluetooth microphone as if it lowered the quality.
 
-Otra vía es un adaptador USB con LE Audio propio, como el [Creative BT-W6](https://us.creative.com/p/speakers/creative-bt-w6). No encontré pruebas de cómo suena el micrófono de estos audífonos con uno de ellos en un Mac.
+Another route is a USB adapter with its own LE Audio, such as the [Creative BT-W6](https://us.creative.com/p/speakers/creative-bt-w6). I found no tests of how these headphones' microphone sounds through one on a Mac.
 
-## Qué está comprobado
+## What is verified
 
-En un MacBook Pro (MacBookPro18,1) con macOS 26.6.2, Swift 6.3.3 y unos WF-1000XM6, el 23 de diciembre de 2026, en una sola sesión, salvo lo que lleva otra fecha.
+On a MacBook Pro (MacBookPro18,1) with macOS 26.6.2, Swift 6.3.3 and a pair of WF-1000XM6, on December 23, 2026, in a single session, except where another date is given.
 
-**El cambio real de entrada,** con la línea de comandos. La app usa el mismo código de protección:
+**The real input change,** with the command line. The app uses the same protection code:
 
-- Al dar la entrada a los audífonos por programa, la recuperó las 9 veces, en 4 a 208 ms.
-- Al desconectar y volver a conectar los audífonos, la recuperó las 4 veces, en 115, 154, 226 y 326 ms. Las dos últimas fueron reconexiones normales, con la copia instalada.
-- `pause`, `resume` y `restore` hicieron lo que dicen, y la salida no cambió.
-- `make install` la dejó activa, también al actualizar sobre una versión anterior, y se reinició sola cuando se cerró el proceso. `make uninstall` no dejó archivos ni procesos.
+- When a program gave the input to the headphones, it got it back all 9 times, in 4 to 208 ms.
+- When the headphones disconnected and connected again, it got it back all 4 times, in 115, 154, 226 and 326 ms. The last two were normal reconnections, with the installed copy.
+- `pause`, `resume` and `restore` did what they say, and the output didn't change.
+- `make install` left it active, also when updating over a previous version, and it restarted by itself when the process was closed. `make uninstall` left no files or processes behind.
 
-**La calidad al grabar con música sonando.** Cada app se probó unos segundos sin la herramienta y con ella:
+**Quality while recording with music playing.** Each app was tested for a few seconds without the tool and with it:
 
-| App | Sin la herramienta | Con la herramienta |
+| App | Without the tool | With the tool |
 |---|---|---|
-| WhatsApp (nota de voz) | Modo llamada; la música se alejó | Música igual |
-| Skydive | Modo llamada; la música se alejó | Música igual |
-| Granola (sin reunión) | Modo llamada unos 2 segundos; no se oyó mal | Música igual |
+| WhatsApp (voice message) | Call mode; the music became distant | Music unchanged |
+| Skydive | Call mode; the music became distant | Music unchanged |
+| Granola (no meeting) | Call mode for about 2 seconds; it didn't sound bad | Music unchanged |
 
-Con la herramienta, los audífonos no entraron en modo llamada durante esas grabaciones, según el registro de Bluetooth de macOS. Ese mismo registro sí lo marcó en las pruebas sin ella.
+With the tool, the headphones didn't enter call mode during those recordings, according to the macOS Bluetooth log. The same log did show it in the tests without the tool.
 
-**La app:**
+**The app:**
 
-- Instalada en Aplicaciones y con música sonando, se desconectaron y volvieron a conectar los audífonos. Recuperó la entrada en 135 ms, no hubo modo llamada y la música sonó igual.
-- Del 23 al 28 de diciembre estuvo abierta sin cerrarse, mientras el Mac entraba en reposo y despertaba. El día 25, después de seis despertares, recuperó la entrada al conectarse los audífonos.
-- «Abrir al iniciar sesión» se encendió, se apagó y se volvió a encender, y macOS registró cada cambio.
-- Con un sistema de audio simulado, pulsé los demás controles y cada uno hizo lo que dice. El panel se abrió solo la primera vez, y también con el ícono oculto.
-- En 20 segundos en segundo plano no gastó CPU medible. Ocupa entre 12 y 26 MB, según si ya mostró su panel.
-- El `.dmg` se monta, contiene la misma app que se compiló y su firma está íntegra. Simulé una descarga, y macOS la rechaza, como se explica [arriba](#si-macos-la-bloquea).
+- With the app installed in Applications and music playing, the headphones were disconnected and connected again. It got the input back in 135 ms, there was no call mode and the music sounded the same.
+- From December 23 to 28 it stayed open the whole time, while the Mac went to sleep and woke up. On the 25th, after six wake-ups, it got the input back when the headphones connected.
+- “Open at Login” was turned on, off and on again, and macOS registered each change.
+- With a simulated audio system, I clicked the other controls and each one did what it says. The panel opened by itself the first time, and also with the icon hidden.
+- In 20 seconds in the background it used no measurable CPU. It takes between 12 and 26 MB, depending on whether it has already shown its panel.
+- It is shown in English or Spanish depending on the Mac's preferred languages, and every state of the panel fits in both.
+- The `.dmg` mounts, contains the same app that was built, and its signature is intact. I simulated a download, and macOS rejects it, as explained [above](#if-macos-blocks-it).
 
-**Con `make test`,** que no cambia el audio real:
+**With `make test`,** which doesn't change the real audio:
 
-- Las reglas de decisión, los textos del panel y el ciclo completo contra un sistema de audio simulado: toma de la entrada, recuperación, vuelta al último micrófono, pausa, reversión y freno.
-- La lectura de los dispositivos reales y la recepción de avisos de cambio.
+- The decision rules, the panel's texts and the whole cycle against a simulated audio system: input taken, recovery, return to the last microphone, pause, undo and back-off.
+- That every text of the app has its translation.
+- Reading the real devices and receiving change notifications.
 
-Además, ninguno de los dos programas importa funciones de captura de audio ni de red, y macOS no registró solicitudes de permisos.
+Besides, neither program imports audio capture or network functions, and macOS logged no permission requests.
 
-**Falta comprobar:**
+**Still to verify:**
 
-- Que la app avise cuando otra usa el micrófono de los audífonos. Solo se probó con el audio simulado.
-- Que la app se abra de verdad al iniciar sesión. Quedó registrada para eso, pero no se cerró la sesión para verlo.
-- Que `make install` inicie la herramienta al iniciar sesión, por el mismo motivo.
-- Abrir el `.dmg` descargado en otro Mac, y la app en macOS 13, 14 y 15.
-- Usar el panel con VoiceOver.
-- Reuniones y llamadas reales: Granola junto a Meet o Zoom, y llamadas de WhatsApp.
-- Conectar los audífonos cuando una app ya está grabando.
-- La tapa cerrada de verdad, y más conexiones en el uso diario: entre el 24 y el 28 de diciembre solo hubo una.
-- Volver a un micrófono USB real. Se probó con el audio simulado, porque no había uno conectado.
-- Que siga protegiendo después de un reinicio del servicio de audio. Vuelve a registrarse, como indica Apple, pero provocar ese reinicio pide la contraseña de administrador y corta todo el sonido.
-- Otros Mac, otras versiones de macOS y otros audífonos.
+- That the app warns you when another one uses the headphones' microphone. It was only tested with simulated audio.
+- That the app really opens at login. It is registered for that, but I haven't logged out to see it.
+- That `make install` starts the tool at login, for the same reason.
+- Opening the downloaded `.dmg` on another Mac, and the app on macOS 13, 14 and 15.
+- Using the panel with VoiceOver.
+- Real meetings and calls: Granola together with Meet or Zoom, and WhatsApp calls.
+- Connecting the headphones while an app is already recording.
+- The lid actually closed, and more connections in daily use: there was only one between December 24 and 28.
+- Going back to a real USB microphone. It was tested with simulated audio, because none was connected.
+- That it keeps protecting after the audio service restarts. It registers again, as Apple indicates, but forcing that restart needs the administrator password and cuts all sound.
+- Other Macs, other macOS versions and other headphones.
 
-### Prueba con tus audífonos
+### Test it with your headphones
 
-1. Conecta los audífonos, pon música y comprueba con `status` que la entrada predeterminada son ellos. Si no, elígelos en Configuración del Sistema > Sonido > Entrada y cierra esa ventana: Apple advierte que tener abierta esa pantalla también afecta la calidad.
-2. Graba una nota de voz. Deberías oír la caída de calidad, y `status` debería marcar `IN USE` junto a los audífonos. Detén la grabación.
-3. Ejecuta `./build/mic-defender run` en otra terminal. Debe registrar `switched input` de inmediato.
-4. Guarda los audífonos en su estuche hasta que se desconecten y vuelve a conectarlos. La entrada debe volver sola al micrófono del Mac.
-5. Graba de nuevo. La música debe mantener su calidad, y `status` debe mostrar la app usando el micrófono del Mac.
+1. Connect the headphones, play music and check with `status` that they are the default input. If not, choose them in System Settings > Sound > Input and close that window: Apple warns that having it open also affects the quality.
+2. Record a voice message. You should hear the quality drop, and `status` should show `IN USE` next to the headphones. Stop the recording.
+3. Run `./build/mic-defender run` in another terminal. It should log `switched input` right away.
+4. Put the headphones in their case until they disconnect, then connect them again. The input should go back to the Mac's microphone by itself.
+5. Record again. The music should keep its quality, and `status` should show the app using the Mac's microphone.
 
-## Alternativas
+## Alternatives
 
-**Sin instalar nada:** elige el micrófono del Mac en Configuración del Sistema > Sonido > Entrada cada vez que conectes los audífonos, o fíjalo en el selector de cada app que lo tenga. Apple no menciona ningún ajuste que impida que los audífonos vuelvan a tomar la entrada, y en la guía de Sony no encontré cómo desactivar su micrófono.
+**Without installing anything:** choose the Mac's microphone in System Settings > Sound > Input every time you connect the headphones, or set it in each app that lets you choose. Apple mentions no setting that keeps the headphones from taking the input again, and I found no way to turn off their microphone in Sony's guide.
 
-**Otras herramientas.** No las instalé. Los datos vienen de su código o de su documentación:
+**Other tools.** I haven't installed them. The details come from their code or their documentation:
 
-- [Airband](https://tangled.org/kaeden.codes/airband) (MIT) es mejor opción si tienes AirPods Pro 2 o posteriores, AirPods 4 o AirPods Max 2. Activa un modo de Apple que mantiene el sonido en estéreo mientras usas el micrófono de los propios AirPods. Está firmada y notarizada, y pide Apple silicon y macOS 15 o posterior. A cambio, gasta más batería de los AirPods, y macOS bloquea ese modo mientras haya un teclado, mouse o control Bluetooth conectado.
-- [MicKeeper](https://github.com/fratayaydn/mickeeper) (MIT) y [MicLock](https://github.com/WantbeFree/MicLock) (Unlicense en su repositorio, MIT en su web) hacen lo mismo que esta, también con interfaz gráfica, y piden Apple silicon y macOS 13 o posterior. MicKeeper está firmada y notarizada: si no quieres saltarte el bloqueo de macOS, empieza por ella.
-- [Blue Bloom](https://github.com/bluebloom-app/bluebloom) (MIT) va por otro camino: maneja los audífonos en lugar de macOS y ocupa su canal de manos libres. Según su documentación, así no pasan a modo llamada aunque una app los elija por su cuenta, y además puede transmitir en LDAC. A cambio, depende de interfaces privadas de macOS, instala un dispositivo de audio con contraseña de administrador y no deja usar el micrófono de los audífonos, salvo que actives esa opción. Menciona pruebas con los Sony WH-1000XM4 y XM5, no con los WF-1000XM6.
-- [MicGuard](https://github.com/milan0x/MicGuard) se parece a las primeras y tiene más opciones, pero su licencia es solo para uso personal.
-- [airpodssoundqualityfixer](https://github.com/milgra/airpodssoundqualityfixer) (Unlicense) y [Urusai](https://github.com/Mnpn/Urusai) (no indica licencia) aplican la misma idea. No tienen cambios desde 2024 y 2022.
+- [Airband](https://tangled.org/kaeden.codes/airband) (MIT) is a better option if you have AirPods Pro 2 or later, AirPods 4 or AirPods Max 2. It turns on an Apple mode that keeps the sound in stereo while you use the AirPods' own microphone. It is signed and notarized, and needs Apple silicon and macOS 15 or later. In exchange, it uses more of the AirPods' battery, and macOS blocks that mode while a Bluetooth keyboard, mouse or controller is connected.
+- [MicKeeper](https://github.com/fratayaydn/mickeeper) (MIT) and [MicLock](https://github.com/WantbeFree/MicLock) (Unlicense in its repository, MIT on its website) do the same as this one, also with a graphical interface, and need Apple silicon and macOS 13 or later. MicKeeper is signed and notarized: if you'd rather not override the macOS block, start with it.
+- [Blue Bloom](https://github.com/bluebloom-app/bluebloom) (MIT) takes another route: it handles the headphones instead of macOS and occupies their hands-free channel. According to its documentation, that way they don't switch to call mode even if an app chooses them on its own, and it can also transmit in LDAC. In exchange, it relies on private macOS interfaces, installs an audio device with the administrator password and doesn't let you use the headphones' microphone unless you turn that option on. It mentions tests with the Sony WH-1000XM4 and XM5, not with the WF-1000XM6.
+- [MicGuard](https://github.com/milan0x/MicGuard) is similar to MicKeeper and MicLock and has more options, but its license is for personal use only.
+- [airpodssoundqualityfixer](https://github.com/milgra/airpodssoundqualityfixer) (Unlicense) and [Urusai](https://github.com/Mnpn/Urusai) (no license stated) apply the same idea. They haven't changed since 2024 and 2022.
 
-De MicKeeper vienen dos ideas de esta herramienta: volver al último micrófono en uso y volver a escuchar cuando se reinicia el servicio de audio. El código es propio.
+Two ideas in this tool come from MicKeeper: going back to the last microphone in use and listening again when the audio service restarts. The code is original.
 
-Esta es una versión mínima, de unas 800 líneas de Swift, pensada para leerse y modificarse con facilidad.
+This is a minimal version, about 800 lines of Swift, meant to be easy to read and change.
 
-## Desarrollo
+## Development
 
-`Sources/Policy.swift` contiene las reglas, sin tocar CoreAudio. `Sources/Guard.swift` habla con CoreAudio y `Sources/main.swift` es la línea de comandos. La app está en `App/`: reutiliza los dos primeros y agrega el panel y el ícono. `make app` la compila para el tipo de Mac en que lo ejecutas, y `make dmg` crea el instalador. La versión está en `App/Info.plist`.
+`Sources/Policy.swift` has the rules and never touches CoreAudio. `Sources/Guard.swift` talks to CoreAudio, and `Sources/main.swift` is the command line. The app is in `App/`: it reuses the first two and adds the panel and the icon. `make app` builds it for the kind of Mac you run it on, and `make dmg` creates the installer. The version is in `App/Info.plist`.
 
-`make test` nunca cambia tu audio: bloquea la única función que escribe en el sistema y simula lo demás.
+The app's texts are in English in the code and in Spanish in `App/es.lproj`. `make test` fails if a translation is missing.
 
-## Licencia
+`make test` never changes your audio: it blocks the only function that writes to the system and simulates the rest.
 
-[MIT](LICENSE). Puedes usarlo, modificarlo y compartirlo si conservas el aviso de autoría. Se ofrece sin garantías.
+## License
+
+[MIT](LICENSE). You can use, change and share it as long as you keep the copyright notice. It comes with no warranty.
