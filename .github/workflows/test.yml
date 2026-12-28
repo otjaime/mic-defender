@@ -1,0 +1,22 @@
+name: Tests
+
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-15, macos-26]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - run: make test app
+      - name: The app opens and stays open
+        run: |
+          "build/Mic Defender.app/Contents/MacOS/mic-defender" & sleep 5
+          kill $!
