@@ -2,11 +2,11 @@ import CoreAudio
 import Foundation
 
 // Run with `make test`. No test framework, so the Command Line Tools are enough.
-// Nothing here changes the audio setup: BTMICGUARD_DRY_RUN disables the only function that writes
+// Nothing here changes the audio setup: MIC_DEFENDER_DRY_RUN disables the only function that writes
 // to CoreAudio, and every scenario that switches the input runs against a simulated HAL.
 
-guard dryRunForced, environment["BTMICGUARD_STATE_DIR"] != nil else {
-    print("Refusing to run without BTMICGUARD_DRY_RUN and BTMICGUARD_STATE_DIR: use `make test`.")
+guard dryRunForced, environment["MIC_DEFENDER_STATE_DIR"] != nil else {
+    print("Refusing to run without MIC_DEFENDER_DRY_RUN and MIC_DEFENDER_STATE_DIR: use `make test`.")
     exit(2)
 }
 
@@ -143,7 +143,7 @@ if realDevices.isEmpty {
     check("CoreAudio lets this process set the default input",
           AudioObjectIsPropertySettable(systemObject, &inputAddress, &settable) == noErr && settable.boolValue)
     // Passes the *current* input, so even if the block were broken this would change nothing.
-    check("BTMICGUARD_DRY_RUN blocks the only write", writeDefaultInput(inputBefore) != noErr)
+    check("MIC_DEFENDER_DRY_RUN blocks the only write", writeDefaultInput(inputBefore) != noErr)
 
     if let mic = realDevices.first(where: { $0.transport == .bluetooth && $0.hasInput }) {
         let decision = decide(devices: realDevices, defaultInputID: mic.id, lidClosed: false)
@@ -165,8 +165,8 @@ if realDevices.isEmpty {
     check("listeners register", isWatching)
     var aggregate = AudioObjectID(0)
     let created = AudioHardwareCreateAggregateDevice([
-        kAudioAggregateDeviceNameKey: "btmicguard test",
-        kAudioAggregateDeviceUIDKey: "btmicguard-test-\(UUID().uuidString)",
+        kAudioAggregateDeviceNameKey: "mic-defender test",
+        kAudioAggregateDeviceUIDKey: "mic-defender-test-\(UUID().uuidString)",
         kAudioAggregateDeviceIsPrivateKey: 1,
     ] as CFDictionary, &aggregate)
     if created == noErr {

@@ -3,11 +3,11 @@
 <plist version="1.0">
 <dict>
     <key>CFBundleIdentifier</key>
-    <string>io.github.otjaime.btmicguard</string>
+    <string>io.github.otjaime.mic-defender</string>
     <key>CFBundleName</key>
-    <string>BT Mic Guard</string>
+    <string>Mic Defender</string>
     <key>CFBundleExecutable</key>
-    <string>btmicguard</string>
+    <string>mic-defender</string>
     <key>CFBundleIconFile</key>
     <string>AppIcon</string>
     <key>CFBundlePackageType</key>

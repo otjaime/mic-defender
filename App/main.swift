@@ -1,7 +1,7 @@
 import AppKit
 import os
 
-let logger = Logger(subsystem: Bundle.main.bundleIdentifier ?? "btmicguard", category: "guard")
+let logger = Logger(subsystem: Bundle.main.bundleIdentifier ?? "mic-defender", category: "guard")
 logSink = { logger.notice("\($0, privacy: .public)") }
 
 // Otherwise macOS may slow down an app without windows (App Nap), and the guard would react late.

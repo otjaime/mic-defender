@@ -1,12 +1,12 @@
-# btmicguard
+# Mic Defender
 
-Evita que macOS use el micrófono de tus audífonos Bluetooth como entrada predeterminada, para que no bajen a calidad de llamada cuando una app graba. Devuelve la entrada al micrófono que usabas antes, o al del Mac, y no toca la salida.
+Evita que macOS use el micrófono de tus audífonos Bluetooth como entrada predeterminada, para que no bajen a calidad de llamada cuando una app graba. Devuelve la entrada al micrófono que usabas antes, o al del Mac, y no toca la salida. No bloquea micrófonos ni tiene relación con Microsoft Defender.
 
 Se puede usar como [app en la barra de menús](#la-app) o desde la [línea de comandos](#la-línea-de-comandos).
 
 <img src="docs/panel.png" width="384" alt="Panel de la app: dice «Protección activa» y tiene los controles «Proteger el sonido», «Micrófono», «Abrir al iniciar sesión» y «Salir».">
 
-**Estado: experimental.** Funcionó en el único equipo probado, un MacBook Pro con macOS 26.6.2 y unos WF-1000XM6. Faltan reuniones reales, el reposo y otros equipos: ver [Qué está comprobado](#qué-está-comprobado).
+**Estado: experimental.** Funcionó en el único equipo probado, un MacBook Pro con macOS 26.6.2 y unos WF-1000XM6. Faltan reuniones reales y otros equipos: ver [Qué está comprobado](#qué-está-comprobado).
 
 ## Por qué ocurre
 
@@ -22,7 +22,7 @@ Elegir el micrófono del Mac una vez en Configuración del Sistema no basta. En 
 
 Necesitas un Mac con Apple silicon y macOS 13 o posterior.
 
-1. Abre `BT-Mic-Guard-0.1.dmg` y arrastra **BT Mic Guard** a Aplicaciones. Si no tienes el archivo, `make dmg` lo crea en `build/`.
+1. Abre `Mic-Defender-0.1.dmg` y arrastra **Mic Defender** a Aplicaciones. Si no tienes el archivo, `make dmg` lo crea en `build/`.
 2. Ábrela. Si la descargaste, macOS la bloqueará la primera vez: ver [Si macOS la bloquea](#si-macos-la-bloquea).
 3. Busca el ícono de audífonos en la barra de menús. La primera vez, su panel se abre solo.
 
@@ -52,9 +52,9 @@ Si la compilas en tu propio Mac, este bloqueo no aparece.
 Necesitas las Command Line Tools de Xcode, igual que para compilar la app. No hay otras dependencias.
 
 ```sh
-make                        # compila build/btmicguard
-./build/btmicguard status   # solo lectura: no cambia nada
-./build/btmicguard run      # vigila hasta que pulses Ctrl-C
+make                          # compila build/mic-defender
+./build/mic-defender status   # solo lectura: no cambia nada
+./build/mic-defender run      # vigila hasta que pulses Ctrl-C
 ```
 
 | Comando | Qué hace |
@@ -67,7 +67,7 @@ make                        # compila build/btmicguard
 
 Opciones:
 
-- `--dry-run`: solo informa, nunca cambia la entrada. Con `BTMICGUARD_DRY_RUN=1` en el entorno se aplica a todos los comandos.
+- `--dry-run`: solo informa, nunca cambia la entrada. Con `MIC_DEFENDER_DRY_RUN=1` en el entorno se aplica a todos los comandos.
 - `--prefer "Nombre"`: usa ese micrófono antes que cualquier otro, buscándolo por parte del nombre. Repite la opción para dar un orden de preferencia, y pásala también a `once` y `resume` si la usas con `run`.
 
 Cuando saca a los audífonos de la entrada, elige el primero que esté conectado: uno de `--prefer`, el último micrófono físico que usaste o el integrado. Por su cuenta no elige dispositivos virtuales, AirPlay ni el micrófono de un iPhone.
@@ -84,7 +84,7 @@ Lo único que modifica en el sistema es la entrada de audio predeterminada, la m
 | Quitar lo que instaló `make install` | `make uninstall` |
 | Volver atrás a mano | Elige la entrada que quieras en Configuración del Sistema > Sonido. |
 
-Guarda hasta cuatro archivos en `~/Library/Application Support/btmicguard/`: `paused`, si está en pausa; `previous-input`, con el identificador del micrófono Bluetooth reemplazado; `last-mic`, con el del micrófono al que debe volver, y `welcomed`, si la app ya mostró su panel una vez. `previous-input` puede incluir la dirección Bluetooth de los audífonos. Nada de esto sale del Mac.
+Guarda hasta cuatro archivos en `~/Library/Application Support/mic-defender/`: `paused`, si está en pausa; `previous-input`, con el identificador del micrófono Bluetooth reemplazado; `last-mic`, con el del micrófono al que debe volver, y `welcomed`, si la app ya mostró su panel una vez. `previous-input` puede incluir la dirección Bluetooth de los audífonos. Nada de esto sale del Mac.
 
 ## Arranque automático sin la app (opcional)
 
@@ -95,19 +95,19 @@ make install     # inicia la herramienta ahora y en cada inicio de sesión
 make uninstall   # la detiene y borra el agente, el binario copiado, el registro y los archivos de estado
 ```
 
-macOS puede avisarte de que se agregó un elemento en segundo plano. El registro queda en `~/Library/Logs/btmicguard.log`. Para usar `--prefer`, edita `launchd.plist` antes de instalar. Para actualizar, ejecuta `make install` otra vez.
+macOS puede avisarte de que se agregó un elemento en segundo plano. El registro queda en `~/Library/Logs/mic-defender.log`. Para usar `--prefer`, edita `launchd.plist` antes de instalar. Para actualizar, ejecuta `make install` otra vez.
 
 La copia instalada no depende del repositorio. Para pausarla, reanudarla o revertir sin él:
 
 ```sh
-~/Library/Application\ Support/btmicguard/btmicguard pause    # o resume, restore, status
+~/Library/Application\ Support/mic-defender/mic-defender pause    # o resume, restore, status
 ```
 
 Y para quitarla sin él, lo mismo que hace `make uninstall`:
 
 ```sh
-launchctl bootout gui/$(id -u)/local.btmicguard
-rm -rf ~/Library/Application\ Support/btmicguard ~/Library/LaunchAgents/local.btmicguard.plist ~/Library/Logs/btmicguard.log
+launchctl bootout gui/$(id -u)/local.mic-defender
+rm -rf ~/Library/Application\ Support/mic-defender ~/Library/LaunchAgents/local.mic-defender.plist ~/Library/Logs/mic-defender.log
 ```
 
 ## Límites conocidos
@@ -153,7 +153,7 @@ Otra vía es un adaptador USB con LE Audio propio, como el [Creative BT-W6](http
 
 ## Qué está comprobado
 
-En un MacBook Pro (MacBookPro18,1) con macOS 26.6.2, Swift 6.3.3 y unos WF-1000XM6, el 23 de diciembre de 2026, en una sola sesión.
+En un MacBook Pro (MacBookPro18,1) con macOS 26.6.2, Swift 6.3.3 y unos WF-1000XM6, el 23 de diciembre de 2026, en una sola sesión, salvo lo que lleva otra fecha.
 
 **El cambio real de entrada,** con la línea de comandos. La app usa el mismo código de protección:
 
@@ -175,6 +175,7 @@ Con la herramienta, los audífonos no entraron en modo llamada durante esas grab
 **La app:**
 
 - Instalada en Aplicaciones y con música sonando, se desconectaron y volvieron a conectar los audífonos. Recuperó la entrada en 135 ms, no hubo modo llamada y la música sonó igual.
+- Del 23 al 28 de diciembre estuvo abierta sin cerrarse, mientras el Mac entraba en reposo y despertaba. El día 25, después de seis despertares, recuperó la entrada al conectarse los audífonos.
 - «Abrir al iniciar sesión» se encendió, se apagó y se volvió a encender, y macOS registró cada cambio.
 - Con un sistema de audio simulado, pulsé los demás controles y cada uno hizo lo que dice. El panel se abrió solo la primera vez, y también con el ícono oculto.
 - En 20 segundos en segundo plano no gastó CPU medible. Ocupa entre 12 y 26 MB, según si ya mostró su panel.
@@ -196,7 +197,7 @@ Además, ninguno de los dos programas importa funciones de captura de audio ni d
 - Usar el panel con VoiceOver.
 - Reuniones y llamadas reales: Granola junto a Meet o Zoom, y llamadas de WhatsApp.
 - Conectar los audífonos cuando una app ya está grabando.
-- El reposo, la tapa cerrada de verdad y varios días de uso.
+- La tapa cerrada de verdad, y más conexiones en el uso diario: entre el 24 y el 28 de diciembre solo hubo una.
 - Volver a un micrófono USB real. Se probó con el audio simulado, porque no había uno conectado.
 - Que siga protegiendo después de un reinicio del servicio de audio. Vuelve a registrarse, como indica Apple, pero provocar ese reinicio pide la contraseña de administrador y corta todo el sonido.
 - Otros Mac, otras versiones de macOS y otros audífonos.
@@ -205,7 +206,7 @@ Además, ninguno de los dos programas importa funciones de captura de audio ni d
 
 1. Conecta los audífonos, pon música y comprueba con `status` que la entrada predeterminada son ellos. Si no, elígelos en Configuración del Sistema > Sonido > Entrada y cierra esa ventana: Apple advierte que tener abierta esa pantalla también afecta la calidad.
 2. Graba una nota de voz. Deberías oír la caída de calidad, y `status` debería marcar `IN USE` junto a los audífonos. Detén la grabación.
-3. Ejecuta `./build/btmicguard run` en otra terminal. Debe registrar `switched input` de inmediato.
+3. Ejecuta `./build/mic-defender run` en otra terminal. Debe registrar `switched input` de inmediato.
 4. Guarda los audífonos en su estuche hasta que se desconecten y vuelve a conectarlos. La entrada debe volver sola al micrófono del Mac.
 5. Graba de nuevo. La música debe mantener su calidad, y `status` debe mostrar la app usando el micrófono del Mac.
 

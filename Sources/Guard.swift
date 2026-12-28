@@ -8,9 +8,9 @@ import IOKit
 let systemObject = AudioObjectID(kAudioObjectSystemObject)
 let environment = ProcessInfo.processInfo.environment
 /// Last line of defence for tests and cautious users: with this set, nothing is ever changed.
-let dryRunForced = environment["BTMICGUARD_DRY_RUN"] != nil
-let stateDir = URL(fileURLWithPath: environment["BTMICGUARD_STATE_DIR"]
-    ?? NSHomeDirectory() + "/Library/Application Support/btmicguard")
+let dryRunForced = environment["MIC_DEFENDER_DRY_RUN"] != nil
+let stateDir = URL(fileURLWithPath: environment["MIC_DEFENDER_STATE_DIR"]
+    ?? NSHomeDirectory() + "/Library/Application Support/mic-defender")
 let pauseFlag = stateDir.appendingPathComponent("paused")
 let previousInputFile = stateDir.appendingPathComponent("previous-input")
 let lastMicFile = stateDir.appendingPathComponent("last-mic")
@@ -258,7 +258,7 @@ func restore(_ options: Options) -> Bool {
     }
     let status = hal.setDefaultInput(device.id)
     print(status == noErr
-        ? "Guard paused and default input set back to \"\(device.name)\". Run `btmicguard resume` to re-enable."
+        ? "Guard paused and default input set back to \"\(device.name)\". Run `mic-defender resume` to re-enable."
         : "FAILED to restore the input (OSStatus \(status)). The guard is now paused.")
     return status == noErr
 }

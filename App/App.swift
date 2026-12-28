@@ -128,7 +128,7 @@ struct Panel: View {
             }
             Divider()
             HStack {
-                Text("BT Mic Guard").font(.caption).foregroundStyle(.secondary)
+                Text("Mic Defender").font(.caption).foregroundStyle(.secondary)
                 Spacer()
                 Button("Salir") { NSApp.terminate(nil) }
                     .keyboardShortcut("q")
@@ -160,7 +160,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private lazy var window: NSWindow = {
         let panel = NSHostingController(rootView: Panel(model: model))
         let window = NSWindow(contentViewController: panel)
-        window.title = "BT Mic Guard"
+        window.title = "Mic Defender"
         window.styleMask = [.titled, .closable]
         window.isReleasedWhenClosed = false
         window.setContentSize(panel.view.fittingSize)
@@ -196,7 +196,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     private func updateIcon() {
         let symbol = model.text.isWarning ? model.text.symbol : "headphones"
-        item?.button?.image = NSImage(systemSymbolName: symbol, accessibilityDescription: "BT Mic Guard: \(model.text.title)")
+        item?.button?.image = NSImage(systemSymbolName: symbol, accessibilityDescription: "Mic Defender: \(model.text.title)")
         item?.button?.appearsDisabled = model.paused
     }
 

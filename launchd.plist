@@ -5,7 +5,7 @@
 <plist version="1.0">
 <dict>
     <key>Label</key>
-    <string>local.btmicguard</string>
+    <string>local.mic-defender</string>
     <key>ProgramArguments</key>
     <array>
         <string>@BIN@</string>

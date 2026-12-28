@@ -5,10 +5,10 @@ import Foundation
 setvbuf(stdout, nil, _IOLBF, 0)  // launchd sends stdout to a file: keep log lines timely
 
 let usage = """
-    btmicguard - keeps the macOS default input off Bluetooth microphones, so that Bluetooth
+    mic-defender - keeps the macOS default input off Bluetooth microphones, so that Bluetooth
     headphones stay in their high-quality playback mode.
 
-    Usage: btmicguard <command> [--dry-run] [--prefer <device name>]...
+    Usage: mic-defender <command> [--dry-run] [--prefer <device name>]...
 
       status    Show devices, what is using a microphone, and what the guard would do. Read-only.
       once      Apply the policy once and exit.
@@ -18,7 +18,7 @@ let usage = """
       restore   Pause, and set the input back to the device the guard last switched away from.
 
       --dry-run        Never change the audio input; only log what would happen.
-                       BTMICGUARD_DRY_RUN=1 in the environment forces this for every command.
+                       MIC_DEFENDER_DRY_RUN=1 in the environment forces this for every command.
       --prefer <name>  Input to switch to, matched by part of its name; repeat to give an order.
                        Default: the last microphone in use that is not Bluetooth, or else the
                        Mac's built-in one (never while the lid is closed).
@@ -37,7 +37,7 @@ do {
         dispatchMain()
     case "pause":
         try setPaused(true)
-        print("Guard paused. Run `btmicguard resume` to re-enable.")
+        print("Guard paused. Run `mic-defender resume` to re-enable.")
     case "resume":
         try setPaused(false)
         exit(enforce(options, trigger: "resume") ? 0 : 1)
@@ -47,9 +47,9 @@ do {
         print(usage)
     }
 } catch let error as UsageError {
-    FileHandle.standardError.write(Data("btmicguard: \(error.message)\n\n\(usage)\n".utf8))
+    FileHandle.standardError.write(Data("mic-defender: \(error.message)\n\n\(usage)\n".utf8))
     exit(64)
 } catch {
-    FileHandle.standardError.write(Data("btmicguard: \(error.localizedDescription)\n".utf8))
+    FileHandle.standardError.write(Data("mic-defender: \(error.localizedDescription)\n".utf8))
     exit(1)
 }
