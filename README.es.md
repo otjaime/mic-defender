@@ -1,16 +1,18 @@
 # Mic Defender
 
+[![Estado de las pruebas](https://github.com/otjaime/mic-defender/actions/workflows/test.yml/badge.svg?branch=main)](https://github.com/otjaime/mic-defender/actions/workflows/test.yml?query=branch%3Amain)
+
 [English](README.md) | **Español**
 
 Evita que macOS use el micrófono de tus audífonos Bluetooth como entrada predeterminada, para que no bajen a calidad de llamada cuando una app graba. Devuelve la entrada al micrófono que usabas antes, o al del Mac, y no toca la salida. No bloquea micrófonos ni tiene relación con Microsoft Defender.
 
-Se puede usar como [app en la barra de menús](#la-app) o desde la [línea de comandos](#la-línea-de-comandos).
+Se puede usar como [app en la barra de menús](#la-app) o desde la [línea de comandos](#la-línea-de-comandos). También hay una sección corta sobre [cómo está hecho](#cómo-está-hecho).
 
 **[Descargar para Mac](https://github.com/otjaime/mic-defender/releases/latest)** (Apple silicon, macOS 13 o posterior)
 
 <img src="docs/panel.es.png" width="384" alt="Panel de la app: dice «Protección activa» y tiene los controles «Proteger el sonido», «Micrófono», «Abrir al iniciar sesión» y «Salir».">
 
-**Estado: experimental.** Funcionó en el único equipo probado, un MacBook Pro con macOS 26.6.2 y unos WF-1000XM6. Faltan reuniones reales y otros equipos: ver [Qué está comprobado](#qué-está-comprobado).
+**Estado: experimental.** Con audífonos reales solo se ha probado en un equipo, un MacBook Pro con macOS 26.6.2 y unos WF-1000XM6, y funcionó. Faltan reuniones reales y otros equipos: ver [Qué está comprobado](#qué-está-comprobado).
 
 ## Por qué ocurre
 
@@ -194,6 +196,8 @@ Con la herramienta, los audífonos no entraron en modo llamada durante esas grab
 - Que todos los textos de la app tengan su traducción.
 - La lectura de los dispositivos reales y la recepción de avisos de cambio.
 
+GitHub también ejecuta estas pruebas en sus propios Mac, con macOS 15 y 26, y comprueba que la app abra y siga abierta. Son Mac virtuales sin audífonos. El 28 de diciembre, con macOS 15.8.3 y 26.7.3, el ícono apareció en la barra de menús y el panel se abrió solo, en inglés y sin textos cortados.
+
 Además, ninguno de los dos programas importa funciones de captura de audio ni de red, y macOS no registró solicitudes de permisos.
 
 **Falta comprobar:**
@@ -201,7 +205,7 @@ Además, ninguno de los dos programas importa funciones de captura de audio ni d
 - Que la app avise cuando otra usa el micrófono de los audífonos. Solo se probó con el audio simulado.
 - Que la app se abra de verdad al iniciar sesión. Quedó registrada para eso, pero no se cerró la sesión para verlo.
 - Que `make install` inicie la herramienta al iniciar sesión, por el mismo motivo.
-- Abrir el `.dmg` descargado en otro Mac, y la app en macOS 13, 14 y 15.
+- Abrir el `.dmg` descargado en otro Mac, y la app en macOS 13 y 14. En macOS 15 solo se ha abierto en un Mac virtual, sin audífonos.
 - Usar el panel con VoiceOver.
 - Reuniones y llamadas reales: Granola junto a Meet o Zoom, y llamadas de WhatsApp.
 - Conectar los audífonos cuando una app ya está grabando.
@@ -232,15 +236,34 @@ Además, ninguno de los dos programas importa funciones de captura de audio ni d
 
 De MicKeeper vienen dos ideas de esta herramienta: volver al último micrófono en uso y volver a escuchar cuando se reinicia el servicio de audio. El código es propio.
 
-Esta es una versión mínima, de unas 800 líneas de Swift, pensada para leerse y modificarse con facilidad.
+## Cómo está hecho
+
+```mermaid
+flowchart TD
+    accTitle: Cómo encajan las piezas
+    accDescr: La app y la línea de comandos usan Guard.swift, que habla con el sistema de audio de macOS y le pregunta a Policy.swift qué hacer. Las pruebas usan los mismos dos archivos con audio simulado.
+    App[App de la barra de menús] --> Guard[Guard.swift<br>vigila y actúa]
+    CLI[Línea de comandos] --> Guard
+    Pruebas -.-> Guard
+    Guard --> Audio[Audio de macOS]
+    Guard --> Policy[Policy.swift<br>decide]
+    Guard -.-> Fake[Audio simulado]
+```
+
+- **Las reglas están separadas del sistema de audio.** `Sources/Policy.swift` recibe una lista de dispositivos y responde qué hacer, sin tocar CoreAudio. `Sources/Guard.swift` es la parte que habla con macOS. La app y la línea de comandos comparten las dos.
+- **Se puede probar sin audífonos.** Las pruebas (líneas punteadas) reemplazan el sistema de audio por uno simulado y recorren el ciclo completo: los audífonos toman la entrada, la herramienta la recupera y se detiene si otro programa insiste. Por eso GitHub puede ejecutarlas en macOS 15 y 26 con cada cambio.
+- **Una sola función puede cambiar el audio de tu Mac,** y una variable de entorno la bloquea. Las pruebas se niegan a correr sin esa variable.
+- **Espera los avisos de macOS** en vez de revisar a cada rato. En segundo plano no usó CPU medible.
+- **No tiene dependencias** aparte de las Command Line Tools de Apple. Son unas 800 líneas de Swift, pensadas para que sea fácil leerlas y cambiarlas.
+- **El resultado se comprobó con el registro Bluetooth de macOS,** no solo de oído, porque ahí se ve cuándo los audífonos entran en modo llamada.
+
+Está hecho con [Claude Code](https://claude.com/claude-code). Yo definí el problema y los límites, como no grabar nunca audio y poder deshacer cualquier cambio, e hice las pruebas de escucha con mis audífonos.
 
 ## Desarrollo
 
-`Sources/Policy.swift` contiene las reglas, sin tocar CoreAudio. `Sources/Guard.swift` habla con CoreAudio y `Sources/main.swift` es la línea de comandos. La app está en `App/`: reutiliza los dos primeros y agrega el panel y el ícono. `make app` la compila para el tipo de Mac en que lo ejecutas, y `make dmg` crea el instalador. La versión está en `App/Info.plist`.
+La app está en `App/`, y la línea de comandos es `Sources/main.swift`. `make app` crea la app para el tipo de Mac en que lo ejecutas, y `make dmg` crea el instalador. La versión está en `App/Info.plist`.
 
 Los textos de la app están en inglés en el código y en español en `App/es.lproj`. `make test` falla si falta alguna traducción.
-
-`make test` nunca cambia tu audio: bloquea la única función que escribe en el sistema y simula lo demás.
 
 ## Licencia
 

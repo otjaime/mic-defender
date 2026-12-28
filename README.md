@@ -1,16 +1,18 @@
 # Mic Defender
 
+[![Test status](https://github.com/otjaime/mic-defender/actions/workflows/test.yml/badge.svg?branch=main)](https://github.com/otjaime/mic-defender/actions/workflows/test.yml?query=branch%3Amain)
+
 **English** | [Español](README.es.md)
 
 Keeps macOS from using your Bluetooth headphones' microphone as the default input, so they don't drop to call quality when an app records. It switches the input back to the microphone you were using before, or to your Mac's, and never touches the output. It doesn't block microphones, and it has nothing to do with Microsoft Defender.
 
-Use it as a [menu bar app](#the-app) or from the [command line](#the-command-line).
+Use it as a [menu bar app](#the-app) or from the [command line](#the-command-line). There is also a short section on [how it's built](#how-its-built).
 
 **[Download for Mac](https://github.com/otjaime/mic-defender/releases/latest)** (Apple silicon, macOS 13 or later)
 
 <img src="docs/panel.png" width="384" alt="The app's panel: it says “Protection is on” and has the controls “Protect sound quality”, “Microphone”, “Open at Login” and “Quit”.">
 
-**Status: experimental.** It worked on the only setup tested, a MacBook Pro with macOS 26.6.2 and a pair of WF-1000XM6. Real meetings and other setups are still untested: see [What is verified](#what-is-verified).
+**Status: experimental.** With real headphones it has only been tested on one setup, a MacBook Pro with macOS 26.6.2 and a pair of WF-1000XM6, and it worked. Real meetings and other setups are still untested: see [What is verified](#what-is-verified).
 
 ## Why it happens
 
@@ -194,6 +196,8 @@ With the tool, the headphones didn't enter call mode during those recordings, ac
 - That every text of the app has its translation.
 - Reading the real devices and receiving change notifications.
 
+GitHub also runs these tests on its own Macs, with macOS 15 and 26, and checks that the app opens and stays open. They are virtual Macs without headphones. On December 28, with macOS 15.8.3 and 26.7.3, the icon appeared in the menu bar and the panel opened by itself, in English and with no text cut off.
+
 Besides, neither program imports audio capture or network functions, and macOS logged no permission requests.
 
 **Still to verify:**
@@ -201,7 +205,7 @@ Besides, neither program imports audio capture or network functions, and macOS l
 - That the app warns you when another one uses the headphones' microphone. It was only tested with simulated audio.
 - That the app really opens at login. It is registered for that, but I haven't logged out to see it.
 - That `make install` starts the tool at login, for the same reason.
-- Opening the downloaded `.dmg` on another Mac, and the app on macOS 13, 14 and 15.
+- Opening the downloaded `.dmg` on another Mac, and the app on macOS 13 and 14. On macOS 15 it has only opened on a virtual Mac, without headphones.
 - Using the panel with VoiceOver.
 - Real meetings and calls: Granola together with Meet or Zoom, and WhatsApp calls.
 - Connecting the headphones while an app is already recording.
@@ -232,15 +236,34 @@ Besides, neither program imports audio capture or network functions, and macOS l
 
 Two ideas in this tool come from MicKeeper: going back to the last microphone in use and listening again when the audio service restarts. The code is original.
 
-This is a minimal version, about 800 lines of Swift, meant to be easy to read and change.
+## How it's built
+
+```mermaid
+flowchart TD
+    accTitle: How the parts fit together
+    accDescr: The app and the command line use Guard.swift, which talks to the macOS audio system and asks Policy.swift what to do. The tests use the same two files with simulated audio.
+    App[Menu bar app] --> Guard[Guard.swift<br>watches, acts]
+    CLI[Command line] --> Guard
+    Tests -.-> Guard
+    Guard --> Audio[macOS audio]
+    Guard --> Policy[Policy.swift<br>decides]
+    Guard -.-> Fake[Simulated audio]
+```
+
+- **The rules are separate from the audio system.** `Sources/Policy.swift` gets a list of devices and answers what to do, without touching CoreAudio. `Sources/Guard.swift` is the part that talks to macOS. The app and the command line share both.
+- **It can be tested without headphones.** The tests (dotted lines) replace the audio system with a simulated one and go through the whole cycle: the headphones take the input, the tool gets it back, and it stops if another program insists. That's why GitHub can run them on macOS 15 and 26 for every change.
+- **Only one function can change your Mac's audio,** and an environment variable blocks it. The tests refuse to run without that variable.
+- **It waits for macOS to notify it** instead of checking over and over. In the background it used no measurable CPU.
+- **It has no dependencies** beyond Apple's Command Line Tools. It's about 800 lines of Swift, meant to be easy to read and change.
+- **The result was checked with the macOS Bluetooth log,** not only by ear, because it shows when the headphones enter call mode.
+
+It was built with [Claude Code](https://claude.com/claude-code). I defined the problem and the limits, such as never recording audio and being able to undo every change, and I did the listening tests with my own headphones.
 
 ## Development
 
-`Sources/Policy.swift` has the rules and never touches CoreAudio. `Sources/Guard.swift` talks to CoreAudio, and `Sources/main.swift` is the command line. The app is in `App/`: it reuses the first two and adds the panel and the icon. `make app` builds it for the kind of Mac you run it on, and `make dmg` creates the installer. The version is in `App/Info.plist`.
+The app is in `App/`, and the command line is `Sources/main.swift`. `make app` builds the app for the kind of Mac you run it on, and `make dmg` creates the installer. The version is in `App/Info.plist`.
 
 The app's texts are in English in the code and in Spanish in `App/es.lproj`. `make test` fails if a translation is missing.
-
-`make test` never changes your audio: it blocks the only function that writes to the system and simulates the rest.
 
 ## License
 
