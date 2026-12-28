@@ -1,0 +1,37 @@
+/* The code has the English texts. `make test` checks that none is missing here. */
+
+"Protection is on" = "Protección activa";
+"macOS is using “%@” instead of your headphones’ microphone." = "macOS usa «%@» en lugar del de tus audífonos.";
+"No microphone is connected." = "No hay ningún micrófono conectado.";
+
+"Protection is paused" = "Protección en pausa";
+"macOS is using the microphone on “%@”. While an app uses it, everything will sound worse." = "macOS usa el micrófono de «%@». Mientras una app lo use, todo se oirá peor.";
+"If you connect your headphones, macOS may use their microphone and lower the sound quality." = "Si conectas tus audífonos, macOS puede usar su micrófono y bajar la calidad.";
+
+"%@ is using your headphones’ microphone" = "%@ usa el micrófono de tus audífonos";
+"That’s why it sounds worse. Choose another microphone in that app or restart the recording." = "Por eso se oye peor. Elige otro micrófono en esa app o reinicia la grabación.";
+"An app" = "Una app";
+"An app (%@)" = "Una app (%@)";
+
+"The microphone is still on your headphones" = "El micrófono sigue en tus audífonos";
+"Another app keeps choosing it. Trying again in a minute." = "Otra app insiste en usarlo. Volveré a intentarlo en un minuto.";
+"macOS didn’t allow the change. Try choosing another one below." = "macOS no dejó cambiarlo. Prueba a elegir otro aquí abajo.";
+
+"No other microphone available" = "No hay otro micrófono disponible";
+"With the lid closed, your Mac’s microphone doesn’t work. Open it or connect another one." = "Con la tapa cerrada, el del Mac no funciona. Ábrela o conecta otro.";
+"Connect one so your headphones keep their quality." = "Conecta uno para que tus audífonos mantengan su calidad.";
+
+"Can’t monitor your audio" = "No puedo vigilar el audio";
+"macOS isn’t responding. Trying again in a few seconds." = "macOS no responde. Volveré a intentarlo en unos segundos.";
+
+"Protect sound quality" = "Proteger el sonido";
+"Microphone" = "Micrófono";
+"These lower the sound quality" = "Bajan la calidad del sonido";
+"Open at Login" = "Abrir al iniciar sesión";
+"To open it at login, drag it to Applications first." = "Para abrirla al iniciar sesión, primero arrástrala a Aplicaciones.";
+"Quit" = "Salir";
+"Your sound isn’t protected after you quit." = "Al salir, deja de proteger el sonido.";
+
+"macOS didn’t allow changing the microphone." = "macOS no dejó cambiar el micrófono.";
+"macOS didn’t allow it: %@" = "macOS no lo permitió: %@";
+"Allow it in System Settings > General > Login Items." = "Falta permitirla en Configuración del Sistema > General > Elementos de inicio.";

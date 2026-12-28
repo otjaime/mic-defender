@@ -15,8 +15,8 @@ build/mic-defender: $(LIB) Sources/main.swift
 	swiftc -O $^ -o $@
 
 build/tests: $(LIB) App/App.swift Tests/main.swift
-	@mkdir -p build
-	swiftc -warnings-as-errors $^ -o $@
+	@rm -rf build/strings && mkdir -p build/strings
+	swiftc -warnings-as-errors -emit-localized-strings -emit-localized-strings-path build/strings $^ -o $@
 
 # Never changes the audio setup: MIC_DEFENDER_DRY_RUN disables the only function that writes to it.
 test: build/mic-defender build/tests
@@ -29,7 +29,7 @@ app: build/app build/AppIcon.icns App/Info.plist
 	rm -rf "$(APP)"
 	mkdir -p "$(APP)/Contents/MacOS" "$(APP)/Contents/Resources"
 	cp build/app "$(APP)/Contents/MacOS/mic-defender"
-	cp build/AppIcon.icns "$(APP)/Contents/Resources/"
+	cp -R build/AppIcon.icns App/*.lproj "$(APP)/Contents/Resources/"
 	cp App/Info.plist "$(APP)/Contents/"
 	codesign --force --sign - "$(APP)"
 
@@ -44,8 +44,9 @@ build/AppIcon.icns: App/icon.swift
 dmg: app
 	rm -rf build/dmg && mkdir build/dmg
 	cp -R "$(APP)" build/dmg/
+	cp App/ReadMe.txt "build/dmg/Read Me.txt"
 	cp App/Leeme.txt "build/dmg/Léeme.txt"
-	ln -s /Applications build/dmg/Aplicaciones
+	ln -s /Applications build/dmg/Applications
 	hdiutil create -quiet -ov -volname "Mic Defender" -srcfolder build/dmg -format UDZO "$(DMG)"
 	hdiutil verify -quiet "$(DMG)"
 	@echo "$(DMG)"

@@ -10,7 +10,7 @@ final class Model: ObservableObject {
     @Published var inputs: [Device] = []
     @Published var inputID: UInt32 = 0
     @Published var paused = false
-    @Published var text = PanelText(symbol: "", title: "", detail: "")
+    @Published var text = panelText(input: nil)
     @Published var opensAtLogin = false
     @Published var problem: String?
     private let options: Options
@@ -39,8 +39,9 @@ final class Model: ObservableObject {
         if headsets.contains(where: hal.isRunning) {
             let capture = hal.captures().first { !headsets.isDisjoint(with: $0.devices) }
             headsetApp = capture.map {
-                NSRunningApplication(processIdentifier: $0.pid)?.localizedName ?? "Una app (\($0.bundleID))"
-            } ?? "Una app"
+                NSRunningApplication(processIdentifier: $0.pid)?.localizedName 
+                    ?? String(localized: "An app (\($0.bundleID))")
+            } ?? String(localized: "An app")
         }
         let lidClosed = hal.lidClosed()
         text = panelText(input: inputs.first { $0.id == inputID },
@@ -61,7 +62,7 @@ final class Model: ObservableObject {
     }
 
     private func report(_ switched: Bool) {
-        problem = switched ? nil : "macOS no dejó cambiar el micrófono."
+        problem = switched ? nil : String(localized: "macOS didn’t allow changing the microphone.")
         refresh()
     }
 
@@ -70,10 +71,10 @@ final class Model: ObservableObject {
         do {
             try on ? SMAppService.mainApp.register() : SMAppService.mainApp.unregister()
         } catch {
-            problem = "macOS no lo permitió: \(error.localizedDescription)"
+            problem = String(localized: "macOS didn’t allow it: \(error.localizedDescription)")
         }
         if on, SMAppService.mainApp.status == .requiresApproval {
-            problem = "Falta permitirla en Configuración del Sistema > General > Elementos de inicio."
+            problem = String(localized: "Allow it in System Settings > General > Login Items.")
             SMAppService.openSystemSettingsLoginItems()
         }
         opensAtLogin = SMAppService.mainApp.status == .enabled
@@ -101,26 +102,26 @@ struct Panel: View {
                 .fixedSize(horizontal: false, vertical: true)
             }
             Divider()
-            row("Proteger el sonido") {
-                Toggle("Proteger el sonido", isOn: Binding(get: { !model.paused }, set: model.protect))
+            row("Protect sound quality") {
+                Toggle("Protect sound quality", isOn: Binding(get: { !model.paused }, set: model.protect))
             }
-            row("Micrófono") {
-                Picker("Micrófono", selection: Binding(get: { model.inputID }, set: model.use)) {
+            row("Microphone") {
+                Picker("Microphone", selection: Binding(get: { model.inputID }, set: model.use)) {
                     names(model.inputs.filter { $0.transport != .bluetooth })
                     if model.inputs.contains(where: { $0.transport == .bluetooth }) {
-                        Section("Bajan la calidad del sonido") {
+                        Section("These lower the sound quality") {
                             names(model.inputs.filter { $0.transport == .bluetooth })
                         }
                     }
                 }
                 .frame(maxWidth: 210)
             }
-            row("Abrir al iniciar sesión") {
-                Toggle("Abrir al iniciar sesión", isOn: Binding(get: { model.opensAtLogin }, set: model.openAtLogin))
+            row("Open at Login") {
+                Toggle("Open at Login", isOn: Binding(get: { model.opensAtLogin }, set: model.openAtLogin))
                     .disabled(!isInstalled)
             }
             if !isInstalled {
-                Text("Para abrirla al iniciar sesión, primero arrástrala a Aplicaciones.")
+                Text("To open it at login, drag it to Applications first.")
                     .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
             }
             if let problem = model.problem {
@@ -128,11 +129,11 @@ struct Panel: View {
             }
             Divider()
             HStack {
-                Text("Mic Defender").font(.caption).foregroundStyle(.secondary)
+                Text(verbatim: "Mic Defender").font(.caption).foregroundStyle(.secondary)
                 Spacer()
-                Button("Salir") { NSApp.terminate(nil) }
+                Button("Quit") { NSApp.terminate(nil) }
                     .keyboardShortcut("q")
-                    .help("Al salir, deja de proteger el sonido.")
+                    .help("Your sound isn’t protected after you quit.")
             }
         }
         .toggleStyle(.switch)
@@ -145,7 +146,7 @@ struct Panel: View {
         ForEach(devices, id: \.id) { Text($0.name).tag($0.id) }
     }
 
-    private func row(_ label: String, @ViewBuilder control: () -> some View) -> some View {
+    private func row(_ label: LocalizedStringKey, @ViewBuilder control: () -> some View) -> some View {
         HStack {
             Text(label).accessibilityHidden(true)  // the control already carries the same label
             Spacer()

@@ -7,7 +7,8 @@ A cambio, te escucharán por el micrófono del Mac.
 
 INSTALARLA
 
-1. Arrastra "Mic Defender" a la carpeta Aplicaciones y ábrela desde ahí.
+1. Arrastra "Mic Defender" a la carpeta Applications (Aplicaciones)
+   y ábrela desde ahí.
 
 2. La primera vez, macOS la bloqueará porque Apple no la ha verificado.
    Si confías en quien te la dio:

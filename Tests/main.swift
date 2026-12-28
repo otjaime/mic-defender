@@ -91,19 +91,33 @@ func says(_ title: String, _ text: PanelText, warning: Bool = true) -> Bool {
     text.title == title && text.isWarning == warning
 }
 check("panel: protected, and it names the mic in use",
-      says("Protección activa", panelText(input: macMic), warning: false) && panelText(input: macMic).detail.contains(macMic.name))
+      says("Protection is on", panelText(input: macMic), warning: false) && panelText(input: macMic).detail.contains(macMic.name))
 check("panel: paused by the user is not a warning",
-      says("Protección en pausa", panelText(input: headsetMic, paused: true, headsetApp: "WhatsApp"), warning: false))
+      says("Protection is paused", panelText(input: headsetMic, paused: true, headsetApp: "WhatsApp"), warning: false))
 check("panel: an app on the headset's mic is named, even if the default input is fine",
-      says("WhatsApp usa el micrófono de tus audífonos", panelText(input: macMic, headsetApp: "WhatsApp")))
-check("panel: the headset has the only mic", says("No hay otro micrófono disponible", panelText(input: headsetMic)))
+      says("WhatsApp is using your headphones’ microphone", panelText(input: macMic, headsetApp: "WhatsApp")))
+check("panel: the headset has the only mic", says("No other microphone available", panelText(input: headsetMic)))
 check("panel: with the lid closed it explains why",
-      panelText(input: headsetMic, lidClosed: true).detail.contains("tapa cerrada"))
+      panelText(input: headsetMic, lidClosed: true).detail.contains("lid closed"))
 check("panel: the input stays on the headset although there is another mic",
-      says("El micrófono sigue en tus audífonos", panelText(input: headsetMic, decision: .switchTo(macMic)))
-          && panelText(input: headsetMic, decision: .switchTo(macMic), gaveUp: true).detail.contains("en un minuto"))
+      says("The microphone is still on your headphones", panelText(input: headsetMic, decision: .switchTo(macMic)))
+          && panelText(input: headsetMic, decision: .switchTo(macMic), gaveUp: true).detail.contains("in a minute"))
 check("panel: never claims to protect while it cannot listen",
-      says("No puedo vigilar el audio", panelText(input: macMic, watching: false)))
+      says("Can’t monitor your audio", panelText(input: macMic, watching: false)))
+
+// MARK: - Translation
+
+// The compiler lists in build/strings every text the app can show (see the Makefile).
+let shown = Set(((try? FileManager.default.contentsOfDirectory(atPath: "build/strings")) ?? []).flatMap { file -> [String] in
+    let json = FileManager.default.contents(atPath: "build/strings/" + file).flatMap { try? JSONSerialization.jsonObject(with: $0) }
+    let tables = (json as? [String: Any])?["tables"] as? [String: [[String: Any]]] ?? [:]
+    return tables.values.joined().compactMap { $0["key"] as? String }
+})
+let spanish = NSDictionary(contentsOfFile: "App/es.lproj/Localizable.strings") as? [String: String] ?? [:]
+let gaps = { (text: String) in text.components(separatedBy: "%@").count }
+for text in shown.symmetricDifference(spanish.keys) { print("     only in one language: \(text)") }
+check("every text of the app is in Spanish too, and nothing else is", !shown.isEmpty && shown == Set(spanish.keys))
+check("translations keep the names they mention", spanish.allSatisfy { gaps($0) == gaps($1) })
 
 // MARK: - Arguments
 

@@ -92,14 +92,21 @@ struct Backoff {
     }
 }
 
-/// What the app's panel says. Pure, so that every case is tested without a screen.
+/// What the app's panel says, in the Mac's language (see App/es.lproj). Pure, so that every case is tested
+/// without a screen.
 struct PanelText: Equatable {
     let symbol: String  // SF Symbol
     let title: String
     let detail: String
     var isWarning: Bool { symbol == "exclamationmark.triangle.fill" }
 
-    static func warning(_ title: String, _ detail: String) -> PanelText {
+    init(symbol: String, title: String.LocalizationValue, detail: String.LocalizationValue) {
+        self.symbol = symbol
+        self.title = String(localized: title)
+        self.detail = String(localized: detail)
+    }
+
+    static func warning(_ title: String.LocalizationValue, _ detail: String.LocalizationValue) -> PanelText {
         PanelText(symbol: "exclamationmark.triangle.fill", title: title, detail: detail)
     }
 }
@@ -110,30 +117,30 @@ func panelText(input: Device?, decision: Decision = .keep(""), paused: Bool = fa
                gaveUp: Bool = false, lidClosed: Bool = false, watching: Bool = true) -> PanelText {
     let onHeadset = input?.transport == .bluetooth
     if paused {
-        return PanelText(symbol: "pause.circle.fill", title: "Protección en pausa", detail: onHeadset
-            ? "macOS usa el micrófono de «\(input?.name ?? "")». Mientras una app lo use, todo se oirá peor."
-            : "Si conectas tus audífonos, macOS puede usar su micrófono y bajar la calidad.")
+        return PanelText(symbol: "pause.circle.fill", title: "Protection is paused", detail: onHeadset
+            ? "macOS is using the microphone on “\(input?.name ?? "")”. While an app uses it, everything will sound worse."
+            : "If you connect your headphones, macOS may use their microphone and lower the sound quality.")
     }
     if !watching {
-        return .warning("No puedo vigilar el audio", "macOS no responde. Volveré a intentarlo en unos segundos.")
+        return .warning("Can’t monitor your audio", "macOS isn’t responding. Trying again in a few seconds.")
     }
     if let headsetApp {
-        return .warning("\(headsetApp) usa el micrófono de tus audífonos",
-                        "Por eso se oye peor. Elige otro micrófono en esa app o reinicia la grabación.")
+        return .warning("\(headsetApp) is using your headphones’ microphone",
+                        "That’s why it sounds worse. Choose another microphone in that app or restart the recording.")
     }
     if onHeadset, case .switchTo = decision {
-        return .warning("El micrófono sigue en tus audífonos", gaveUp
-            ? "Otra app insiste en usarlo. Volveré a intentarlo en un minuto."
-            : "macOS no dejó cambiarlo. Prueba a elegir otro aquí abajo.")
+        return .warning("The microphone is still on your headphones", gaveUp
+            ? "Another app keeps choosing it. Trying again in a minute."
+            : "macOS didn’t allow the change. Try choosing another one below.")
     }
     if onHeadset {
-        return .warning("No hay otro micrófono disponible", lidClosed
-            ? "Con la tapa cerrada, el del Mac no funciona. Ábrela o conecta otro."
-            : "Conecta uno para que tus audífonos mantengan su calidad.")
+        return .warning("No other microphone available", lidClosed
+            ? "With the lid closed, your Mac’s microphone doesn’t work. Open it or connect another one."
+            : "Connect one so your headphones keep their quality.")
     }
-    return PanelText(symbol: "checkmark.shield.fill", title: "Protección activa",
-                     detail: input.map { "macOS usa «\($0.name)» en lugar del de tus audífonos." }
-                         ?? "No hay ningún micrófono conectado.")
+    return PanelText(symbol: "checkmark.shield.fill", title: "Protection is on",
+                     detail: input.map { "macOS is using “\($0.name)” instead of your headphones’ microphone." }
+                         ?? "No microphone is connected.")
 }
 
 struct Options: Equatable {
