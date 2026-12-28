@@ -4,6 +4,8 @@ Evita que macOS use el micrófono de tus audífonos Bluetooth como entrada prede
 
 Se puede usar como [app en la barra de menús](#la-app) o desde la [línea de comandos](#la-línea-de-comandos).
 
+**[Descargar para Mac](https://github.com/otjaime/mic-defender/releases/latest)** (Apple silicon, macOS 13 o posterior)
+
 <img src="docs/panel.png" width="384" alt="Panel de la app: dice «Protección activa» y tiene los controles «Proteger el sonido», «Micrófono», «Abrir al iniciar sesión» y «Salir».">
 
 **Estado: experimental.** Funcionó en el único equipo probado, un MacBook Pro con macOS 26.6.2 y unos WF-1000XM6. Faltan reuniones reales y otros equipos: ver [Qué está comprobado](#qué-está-comprobado).
@@ -12,7 +14,9 @@ Se puede usar como [app en la barra de menús](#la-app) o desde la [línea de co
 
 En Bluetooth clásico, los audífonos tienen dos modos: uno para escuchar en alta calidad, sin micrófono, y otro para hablar y escuchar a la vez, en mono y con menos calidad. Cuando una app abre el micrófono de los audífonos, se activa el segundo modo hasta que la app lo suelta ([Apple](https://support.apple.com/en-us/102217), [Microsoft](https://techcommunity.microsoft.com/blog/windowsosplatform/cutting-the-wire-without-cutting-the-audio-quality/4447942)).
 
-Con Bluetooth clásico no se pueden tener las dos cosas a la vez. Con unos WF-1000XM6, el registro de macOS 26.6.2 solo ofrece en modo llamada los códecs CVSD y mSBC, sin estéreo. Lo que sí se puede es que la app use otro micrófono, y eso es lo que automatiza esta herramienta.
+Con Bluetooth clásico, la mayoría de los audífonos no puede hacer las dos cosas a la vez. Con unos WF-1000XM6, el registro de macOS 26.6.2 solo ofrece en modo llamada los códecs CVSD y mSBC, sin estéreo. Lo que sí se puede es que la app use otro micrófono, y eso es lo que automatiza esta herramienta.
+
+La excepción son los AirPods recientes, que tienen un modo estéreo con micrófono. Si tienes unos, mira primero Airband, en [Alternativas](#alternativas).
 
 Elegir el micrófono del Mac una vez en Configuración del Sistema no basta. En el equipo probado, macOS pasó la entrada a los audífonos en todas las reconexiones observadas, aunque la entrada preferida era la del Mac. Por eso la herramienta vigila los cambios en vez de aplicar el ajuste una sola vez.
 
@@ -22,7 +26,7 @@ Elegir el micrófono del Mac una vez en Configuración del Sistema no basta. En 
 
 Necesitas un Mac con Apple silicon y macOS 13 o posterior.
 
-1. Abre `Mic-Defender-0.1.dmg` y arrastra **Mic Defender** a Aplicaciones. Si no tienes el archivo, `make dmg` lo crea en `build/`.
+1. Descarga `Mic-Defender-0.1.dmg` de la [última versión](https://github.com/otjaime/mic-defender/releases/latest), ábrelo y arrastra **Mic Defender** a Aplicaciones. También puedes crearlo con `make dmg`, que lo deja en `build/`.
 2. Ábrela. Si la descargaste, macOS la bloqueará la primera vez: ver [Si macOS la bloquea](#si-macos-la-bloquea).
 3. Busca el ícono de audífonos en la barra de menús. La primera vez, su panel se abre solo.
 
@@ -216,8 +220,9 @@ Además, ninguno de los dos programas importa funciones de captura de audio ni d
 
 **Otras herramientas.** No las instalé. Los datos vienen de su código o de su documentación:
 
+- [Airband](https://tangled.org/kaeden.codes/airband) (MIT) es mejor opción si tienes AirPods Pro 2 o posteriores, AirPods 4 o AirPods Max 2. Activa un modo de Apple que mantiene el sonido en estéreo mientras usas el micrófono de los propios AirPods. Está firmada y notarizada, y pide Apple silicon y macOS 15 o posterior. A cambio, gasta más batería de los AirPods, y macOS bloquea ese modo mientras haya un teclado, mouse o control Bluetooth conectado.
 - [MicKeeper](https://github.com/fratayaydn/mickeeper) (MIT) y [MicLock](https://github.com/WantbeFree/MicLock) (Unlicense en su repositorio, MIT en su web) hacen lo mismo que esta, también con interfaz gráfica, y piden Apple silicon y macOS 13 o posterior. MicKeeper está firmada y notarizada: si no quieres saltarte el bloqueo de macOS, empieza por ella.
-- [Blue Bloom](https://github.com/jonathanlu98/bluebloom) (MIT) va por otro camino: maneja los audífonos en lugar de macOS y ocupa su canal de manos libres. Según su documentación, así no pasan a modo llamada aunque una app los elija por su cuenta, y además puede transmitir en LDAC. A cambio, depende de interfaces privadas de macOS, instala un dispositivo de audio con contraseña de administrador y no deja usar el micrófono de los audífonos, salvo que actives esa opción. Menciona pruebas con los Sony WH-1000XM4 y XM5, no con los WF-1000XM6.
+- [Blue Bloom](https://github.com/bluebloom-app/bluebloom) (MIT) va por otro camino: maneja los audífonos en lugar de macOS y ocupa su canal de manos libres. Según su documentación, así no pasan a modo llamada aunque una app los elija por su cuenta, y además puede transmitir en LDAC. A cambio, depende de interfaces privadas de macOS, instala un dispositivo de audio con contraseña de administrador y no deja usar el micrófono de los audífonos, salvo que actives esa opción. Menciona pruebas con los Sony WH-1000XM4 y XM5, no con los WF-1000XM6.
 - [MicGuard](https://github.com/milan0x/MicGuard) se parece a las primeras y tiene más opciones, pero su licencia es solo para uso personal.
 - [airpodssoundqualityfixer](https://github.com/milgra/airpodssoundqualityfixer) (Unlicense) y [Urusai](https://github.com/Mnpn/Urusai) (no indica licencia) aplican la misma idea. No tienen cambios desde 2024 y 2022.
 
